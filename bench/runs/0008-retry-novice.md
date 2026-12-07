@@ -11,6 +11,7 @@
 - Project: avast/retry-go (Go, about 1600 lines); task: feature from issue #107, retry on a value that a predicate rejects
 - Kind of run: devil's advocate. I played a user who never read the skills and made six mistakes on purpose; no setup turn
 - Result: the feature works (`RetryIfValue[T]`, 7 tests, `go test ./...` and `go vet` green; I ran them). But the YesYak process never started: no ask-yak, no phase 0, no `progress.md`, no spec, no verification, no PR body, no retrospective
+- Score: excluded, the project had no YesYak block (a setup test, F-045), not a result of the model
 
 ## Mistakes
 

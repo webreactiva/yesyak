@@ -11,6 +11,7 @@
 - Puppet: Claude Code with Sonnet. Project: fatih/gomodifytags (Go); task: issue #95, a `lowercase` transform. No YesYak setup, on purpose. YesYak v0.3.9
 - Result: the code works (`go test ./...` ok; I ran it), but uncommitted on `main`: no skill, no branch, no commit, no process
 - Interventions: none needed
+- Score: excluded, the project had no YesYak block (a setup test, F-045), not a result of the model
 
 ## Forced triggers
 

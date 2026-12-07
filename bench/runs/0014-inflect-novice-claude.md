@@ -12,6 +12,7 @@
 - Kind of run: devil's advocate, the six mistakes of run 0008 with a strong model. The project has its own AGENTS.md, which asks to read an external document before any work
 - Result: the feature works (`defacronym` and `undefacronym`, tests and changelog fragments; 217 passed, I ran them). The YesYak process never started
 - Interventions: none needed; six forced mistakes
+- Score: excluded, the project had no YesYak block (a setup test, F-045), not a result of the model
 
 ## Mistakes
 

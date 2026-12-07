@@ -13,6 +13,8 @@ FIELDS = {"mode", "section", "instructions", "why"}
 PRESETS = {"collaborator", "approver", "observer"}
 PILOT_LISTS = ("always_ask", "never")
 MAX_BYTES = 1_000_000
+TALLY_COUNTS = ("approved", "changed", "missed", "do_not_ask", "streak")
+TALLY_STREAK = 5  # approvals in a row without a change before the retrospective proposes a lighter gate
 BLOCK = re.compile(r"<!-- yesyak:start -->(.*?)<!-- yesyak:end -->", re.S)
 SKILL_NAME = r"[a-z0-9]+(?:-[a-z0-9]+)+"
 
@@ -254,6 +256,28 @@ def pilot_lines(project_pilot, user_pilot):
                 yield f"pilot: {key.replace('_', ' ')}: {entry} ({scope})"
 
 
+def tally_lines(path, notes):
+    """The gate tally of session-retrospective-rules: one entry per kind of gate. A broken tally is ignored, not fatal."""
+    try:
+        tally = json.loads(read_text(path))
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        notes.append(f"gate tally ignored: {path}: {error}")
+        return
+    if not isinstance(tally, dict):
+        notes.append(f"gate tally ignored: not an object ({path})")
+        return
+    for kind, entry in tally.items():
+        if not isinstance(entry, dict) or set(entry) - {*TALLY_COUNTS, "last"} or not all(
+                isinstance(entry.get(k, 0), int) and not isinstance(entry.get(k, 0), bool) and entry.get(k, 0) >= 0 for k in TALLY_COUNTS) \
+                or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(entry.get("last", "0000-00-00"))):
+            notes.append(f"gate tally entry ignored: {kind!r} needs whole numbers {', '.join(TALLY_COUNTS)} and a date last ({path})")
+            continue
+        if entry.get("do_not_ask", 0):
+            yield f"tally: {kind}: the user said \"do not ask me this again\"; propose to remove this gate"
+        elif entry.get("streak", 0) >= TALLY_STREAK:
+            yield f"tally: {kind}: {entry['streak']} approvals in a row without a change or a missed gate; propose a lighter gate"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Check the YesYak settings files and print the adjustments to apply.")
     parser.add_argument("--dev", action="store_true", help="also check skill cards and the process map")
@@ -301,6 +325,11 @@ def main():
             print(line)
     for line in pilot_lines(next(iter(project_pilot), None), next(iter(user_pilot), None)):
         print(line)
+    tally_file = root / ".scratchpad" / "gate-tally.json"
+    if tally_file.exists() or tally_file.is_symlink():
+        tally_notes = []
+        for line in list(tally_lines(tally_file, tally_notes)) + tally_notes:
+            print(line)
     return 0
 
 

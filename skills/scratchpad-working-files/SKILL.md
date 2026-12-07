@@ -24,6 +24,7 @@ Use the feature slug (from the branch, see `git-commit-organizer`) as a subfolde
 
 ```text
 .scratchpad/
+├── gate-tally.json                 gate answers across pieces of work (session-retrospective-rules)
 └── <slug>/
     ├── progress.md                 step, status and commits; used to resume after an interruption
     ├── interview-decisions.md      answers from on-the-spot

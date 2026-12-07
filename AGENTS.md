@@ -22,7 +22,7 @@ python3 skills/ask-yak/scripts/check_yesyak.py --dev   # run after every skill c
 ./install.sh -h                                          # install, list or remove the skills in another project
 python3 skills/feature-walkthrough/scripts/check_walkthrough.py <walkthrough.md> <commit>
 python3 tests/test_check_plan.py                         # run after a change to yak-pilot/scripts/check_plan.py
-python3 tests/test_check_yesyak_tally.py                 # run after a change to the gate tally in check_yesyak.py
+python3 tests/test_check_yesyak_tally.py                 # run after a change to the gate tally (check_yesyak.py --tally)
 ```
 
 `check_yesyak.py` finds the skills folder from its own resolved path, so it also works through the symlinks.

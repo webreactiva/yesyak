@@ -16,14 +16,14 @@ def entry(**counts):
 
 
 class GateTally(unittest.TestCase):
-    def check(self, tally):
+    def check(self, tally, *options):
         with tempfile.TemporaryDirectory() as root:
             Path(root, "AGENTS.md").write_text("# Project\n")
             if tally is not None:
                 Path(root, ".scratchpad").mkdir()
                 Path(root, ".scratchpad", "gate-tally.json").write_text(tally if isinstance(tally, str) else json.dumps(tally))
             env = {**os.environ, "HOME": root}
-            result = subprocess.run(["python3", str(SCRIPT)], cwd=root, env=env, capture_output=True, text=True)
+            result = subprocess.run(["python3", str(SCRIPT), *(options or ("--tally",))], cwd=root, env=env, capture_output=True, text=True)
             return result.returncode, result.stdout
 
     def test_no_tally_prints_nothing(self):
@@ -37,6 +37,9 @@ class GateTally(unittest.TestCase):
     def test_streak_under_threshold_or_reset_proposes_nothing(self):
         code, out = self.check({"plan approval": entry(approved=4, streak=4), "contract": entry(approved=9, changed=1, streak=0)})
         self.assertEqual((code, out), (0, ""))
+
+    def test_without_the_option_the_tally_is_not_read(self):
+        self.assertEqual(self.check({"plan approval": entry(approved=5, streak=5)}, "--dev"), (0, ""))
 
     def test_do_not_ask_proposes_removal(self):
         _, out = self.check({"always ask: open a browser": entry(do_not_ask=1)})

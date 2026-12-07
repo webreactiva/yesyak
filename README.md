@@ -191,6 +191,8 @@ flowchart TD
 
 Each topic has one owner skill. It keeps the full rule, even when the project's AGENTS.md repeats it, because other projects may not have that AGENTS.md. When the project's AGENTS.md says something different, the project wins. Other skills name the owner instead of copying its rules.
 
+Where each skill comes from, which skills name it and how often the benchmark loaded it: [docs/skill-inventory.md](docs/skill-inventory.md).
+
 | Topic | Owner |
 | --- | --- |
 | Branches, slugs, commits | `git-commit-organizer` |

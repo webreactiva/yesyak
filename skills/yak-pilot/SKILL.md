@@ -12,7 +12,7 @@ This skill plans and keeps the run on its plan. The phase skills do the work. `u
 ## 1. Read the request, the state and the profile
 
 1. Read `ask-yak/references/process.md` in the skills folder: the process map, the fix route and the state signals. Find the position with the state signals. If work for this slug has started, plan only the steps that are still to run.
-2. Read the profile: the `pilot:` lines that `check_yesyak.py` prints. No `pilot:` line means no profile. Then the first message of the run asks the round of `customize-yak` ("Pilot profile") together with the blocking questions of section 2, and says that the run uses the default profile until the answer. `customize-yak` writes the answer.
+2. Read the setup and the profile: the YesYak block of AGENTS.md and the `pilot:` lines that `check_yesyak.py` prints. If the block is missing, the block says "YesYak is installed but not set up", or no `pilot:` line is printed, the first run does the setup too. Do the detection of `customize-yak` (section 1). Ask its first-install rounds, including "Pilot profile", together with the blocking questions of section 2, all in one message. Then show one preview with the setup diff and the plan (section 4), and ask once. Until the user answers, the run uses the default profile. `customize-yak` writes the setup and commits it on the default branch, apart from the work and before the branch of the work starts.
 3. Choose the route: a feature request goes to `feature-delivery-pipeline`, a bug report to `bug-intake`.
 4. Read the code that the request touches, and give the "does it fit in one iteration?" verdict of the pipeline. A split is a gate: the user chooses the first delivery.
 

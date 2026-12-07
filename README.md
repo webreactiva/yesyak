@@ -25,9 +25,8 @@ The skills follow the open SKILL.md format. Each skill works on its own, except 
 <p align="center"><img src="assets/link-and-pilot.svg" width="360" alt="From install to pull request: install the skills with npx skills add, say set up YesYak, send /yak-pilot with the task and approve the plan once. The agent runs the six phases alone and stops only at gates. You review a local pull request."></p>
 
 1. In the root of your project: `npx skills add webreactiva/yesyak`. Take all the skills.
-2. Start a new agent session and say "set up YesYak". Answer its questions once.
-3. Give the pilot the task: `/yak-pilot Let customers cancel an order before it ships` or `/yak-pilot Cancelling a shipped order returns a 500`. In an agent without slash commands, name it: "yak-pilot: …". It shows a short plan; approve it, then answer only where it stops for you. A plain request without the name usually starts it too (the YesYak block says so), but the name is the sure way.
-4. When you are lost, ask "what now?".
+2. Start a new agent session and give the pilot the task: `/yak-pilot Let customers cancel an order before it ships` or `/yak-pilot Cancelling a shipped order returns a 500`. In an agent without slash commands, name it: "yak-pilot: …". The first run also sets up YesYak: its first message asks the setup questions and the questions about the task together. Then it shows one preview of the setup and a short plan. Approve it once, then answer only where it stops for you. A plain request without the name usually starts it too (the YesYak block says so), but the name is the sure way.
+3. When you are lost, ask "what now?".
 
 The [use cases](#use-cases) show what to say for each kind of work. The [user journey](#user-journey) explains each step.
 
@@ -65,7 +64,7 @@ ln -s ~/yesyak/skills .agents/skills                         # Codex and OpenCod
 printf '.claude/skills\n.agents/skills\n' >> .git/info/exclude
 ```
 
-Then start a session and say "set up YesYak". The links only make the skills visible; the setup writes the YesYak block.
+Then start a session and send the first `/yak-pilot <task>`, or say "set up YesYak". The links only make the skills visible; the setup writes the YesYak block.
 
 | Agent | `.claude/skills` link | `.agents/skills` link | Both links |
 | --- | --- | --- | --- |
@@ -81,7 +80,7 @@ Then start a session and say "set up YesYak". The links only make the skills vis
 ## User journey
 
 1. **Install the skills** with `npx skills add webreactiva/yesyak` (see [Install](#install)).
-2. **Set up YesYak.** Start a new session in the project and say "set up YesYak". `customize-yak` detects the check commands (tests, lint, types), the commit convention, the docs folder and the agent's instructions file. It asks only what it cannot detect, shows a preview, and after your yes it writes the YesYak block in AGENTS.md (and `@AGENTS.md` in CLAUDE.md for Claude Code) in its own commit. You do this once per project.
+2. **Set up YesYak.** The first `/yak-pilot <task>` does it in its first message, or say "set up YesYak" before any task. `customize-yak` detects the check commands (tests, lint, types), the commit convention, the docs folder and the agent's instructions file. It asks only what it cannot detect, shows a preview, and after your yes it writes the YesYak block in AGENTS.md (and `@AGENTS.md` in CLAUDE.md for Claude Code) in its own commit. You do this once per project.
 3. **Give the task to the pilot**: `/yak-pilot <the task in your own words>`, or "yak-pilot: …" in an agent without slash commands.
    - A feature: "Let customers cancel an order before it ships."
    - A bug: "Cancelling a shipped order returns a 500."

@@ -84,7 +84,7 @@ read -r -d '' MIN_BLOCK <<'EOF' || true
 
 - At the start of a session and after a compaction, run `python3` with the `scripts/check_yesyak.py` of the `ask-yak` skill, from the project root. If it exits with 0, apply each `active:` line it prints when you use that skill: `add` adds the instruction, `replace` uses the instruction in place of the named section, `off` skips the skill unless the user asks for it by name. If it fails or cannot run, tell the user and use the skills as written. When you brief a subagent, include the `active:` lines of the skills it uses.
 - A feature request or a bug report starts `yak-pilot`, whatever the size. It plans the skills and the stops; ask the user before you leave out a step of its plan.
-- YesYak is installed but not set up: before the first task, offer `customize-yak` to detect the checks and conventions of this project.
+- YesYak is installed but not set up: the first `yak-pilot` run does the setup (`customize-yak`) in its first message; if the user asks for other work first, offer `customize-yak`.
 <!-- yesyak:end -->
 EOF
 NOT_SET_UP='YesYak is installed but not set up'
@@ -101,7 +101,7 @@ fi
 
 if ! grep -qs 'yesyak:start' "$target/AGENTS.md"; then
   { [ -s "$target/AGENTS.md" ] && echo; printf '%s\n' "$MIN_BLOCK"; } >> "$target/AGENTS.md"
-  echo "escrito  bloque mínimo de YesYak en AGENTS.md (el agente ofrecerá customize-yak antes de la primera tarea)"
+  echo "escrito  bloque mínimo de YesYak en AGENTS.md (el primer /yak-pilot <tarea> lo configura)"
 fi
 # Claude Code reads CLAUDE.md, not AGENTS.md.
 if [[ " ${dirs[*]} " == *" .claude/skills "* ]] && ! grep -qs '^@AGENTS.md' "$target/CLAUDE.md"; then

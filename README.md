@@ -65,6 +65,8 @@ ln -s ~/yesyak/skills .agents/skills                         # Codex and OpenCod
 printf '.claude/skills\n.agents/skills\n' >> .git/info/exclude
 ```
 
+Or let the installer do the same: `~/yesyak/install.sh -t /path/to/project -b -f`. It makes the two links, adds them to `.git/info/exclude`, and writes the minimal YesYak block. It skips a skills folder that already exists, and `-b -u` removes only the links.
+
 Then start a session and say "set up YesYak". The links only make the skills visible; the setup writes the YesYak block.
 
 | Agent | `.claude/skills` link | `.agents/skills` link | Both links |

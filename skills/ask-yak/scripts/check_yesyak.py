@@ -281,6 +281,7 @@ def tally_lines(path, notes):
 def main():
     parser = argparse.ArgumentParser(description="Check the YesYak settings files and print the adjustments to apply.")
     parser.add_argument("--dev", action="store_true", help="also check skill cards and the process map")
+    parser.add_argument("--tally", action="store_true", help="also read .scratchpad/gate-tally.json and print the gate proposals")
     parser.add_argument("--project", type=Path, help="project settings file")
     parser.add_argument("--user", type=Path, help="user settings file")
     args = parser.parse_args()
@@ -326,7 +327,7 @@ def main():
     for line in pilot_lines(next(iter(project_pilot), None), next(iter(user_pilot), None)):
         print(line)
     tally_file = root / ".scratchpad" / "gate-tally.json"
-    if tally_file.exists() or tally_file.is_symlink():
+    if args.tally and (tally_file.exists() or tally_file.is_symlink()):
         tally_notes = []
         for line in list(tally_lines(tally_file, tally_notes)) + tally_notes:
             print(line)

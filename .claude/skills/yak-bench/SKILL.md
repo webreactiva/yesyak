@@ -31,6 +31,7 @@ All in `scripts/`. Runs live in `.scratchpad/bench/<run-id>/` of this repository
 | `report.py run <run-dir>` | Facts of the run: sessions, time, model steps, tokens, equivalent cost, skills loaded, commits, artifacts, tool errors. Saves each session export (the full transcript) in the run folder |
 | `report.py flows <bench-dir>` | Per run, the skills the work session used, in order, with the turn of first use. Feeds `bench/FLOWS.md` |
 | `archive.sh <run-id>` | Moves a scored run's clone into its run folder, so the next puppet cannot read it next to its own clone. Run it after the report |
+| `report.py models bench/runs` | The score of each run and a table per model, split by route and series, with the recommended models. Regenerates `bench/MODELS.md` |
 | `report.py metrics <bench-dir> [transcript]` | One row per run: turns, steps, wall and agent time, tokens, cost. With your own session transcript (`~/.claude/projects/<project>/<session>.jsonl`), also what you spent as the driver in each run's window |
 
 Run `turn.sh` in the background and wait for it to finish; one turn can take many minutes.
@@ -120,6 +121,12 @@ Cover these requirements before an autopilot finding is confirmed: a clear bug, 
 1. Run the tests yourself. Run `report.py run`.
 2. Write `bench/runs/<run-id>.md` (committed): the report, then a table per phase of the process map: reached or not, the artifacts, and whether each one does what its skill asks. Then the interventions, the findings and the cost. For an autopilot run, add a table: skills the user named besides yak-pilot (target 0), blocking questions, spec and plan sized as, planned gates, dynamic gates, decisions taken alone, missed gates, gates too many, approvals without a change per gate kind, skills planned but not loaded, extra messages after the plan approval, and profile changes proposed. Then an "HIL stops" table with one row per stop where the run waited for the human, also when you answered it: turn, where, kind (plan approval, planned gate, dynamic gate, profile rule, setup), the question, your answer.
 
+### Model scores
+
+`report.py models` reads the score from the run file, so keep these facts in it: the `- Interventions:` line with the numbers of nudges, corrections and rescues; a table of phases or fix route steps with a `Reached` column (`yes`, `no`, or a partial note); the autopilot rows "Missed gates" and "Skills planned but not loaded"; the cost line. A run that does not measure the model (for example a setup test, or a run without the YesYak block) gets the line `- Score: excluded, <reason>`.
+
+Score = 100 × reach − 5 × (nudges + 2 × corrections + 4 × rescues + 3 × missed gates + skipped skills), at least 0. Reach is the share of `Reached` rows with `yes` (a partial note counts half). A run with more than one model is not scored. A model with fewer than 3 scored runs on a route is "not enough runs" and is not ranked. Defects caught by the red team are not in the score: they depend on the task more than on the model.
+
 ## 6. Turn findings into changes
 
 Give each finding a class:
@@ -135,7 +142,7 @@ A skill finding changes a skill when it is confirmed: seen in two runs, or in on
 
 ## 7. Log, commit and release
 
-1. Add the run to `bench/LOG.md`: one row in the runs table, the metrics table again from `report.py metrics`, the skills column of `bench/FLOWS.md` again from `report.py flows` (and a row in its runs table), and new or changed rows in the findings table (`F-NNN`, class, status `watch` / `confirmed` / `fixed in vX.Y.Z` / `verified in run NNNN`, evidence).
+1. Add the run to `bench/LOG.md`: one row in the runs table, the metrics table again from `report.py metrics`, the skills column of `bench/FLOWS.md` again from `report.py flows` (and a row in its runs table), `bench/MODELS.md` again from `report.py models bench/runs`, and new or changed rows in the findings table (`F-NNN`, class, status `watch` / `confirmed` / `fixed in vX.Y.Z` / `verified in run NNNN`, evidence).
 2. Commit with `git-commit-organizer`: skill changes (scope `skills`), bench changes (scope `bench`) and the log, each in its own commits.
 3. If the skills changed, cut a release: add an entry to `CHANGELOG.md`, bump the version (0.x: minor for a new skill, rule or renamed contract; patch for a fix), and tag `vX.Y.Z` on the commit. Push tags only when the user asks.
 4. Tell the user: the run in three lines, the findings, the changes, the new version and the next run you propose.

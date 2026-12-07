@@ -1,6 +1,6 @@
 # Benchmark results
 
-YesYak is tested on real projects. An internal skill of this repository (`.claude/skills/yak-bench/`, not installed by `npx skills`) drives an agent as a puppet through the process while Claude Code plays the human user. Every run is in [LOG.md](LOG.md), with one file per run in [runs/](runs/) and the skills each run loaded in [FLOWS.md](FLOWS.md).
+YesYak is tested on real projects. An internal skill of this repository (`.claude/skills/yak-bench/`, not installed by `npx skills`) drives an agent as a puppet through the process while Claude Code plays the human user. Every run is in [LOG.md](LOG.md), with one file per run in [runs/](runs/) and the skills each run loaded in [FLOWS.md](FLOWS.md). The score and ranking per model is in [MODELS.md](MODELS.md).
 
 ## Enforced mode A/B series: runs 0039 to 0044
 

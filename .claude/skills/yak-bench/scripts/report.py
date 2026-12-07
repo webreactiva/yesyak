@@ -9,6 +9,8 @@ report.py metrics <bench-dir> [claude-transcript.jsonl]
 report.py flows <bench-dir>           per run, the YesYak skills the work session used, in order, with the turn of first use
 report.py budget <run-dir>            exit 1 when the cost of the turns so far reached the budget: budget_usd in run.json,
                                       else YAKBENCH_BUDGET_USD, else 10 $; 0 means no budget
+report.py models <runs-dir>           score per run and a table per model, split by route and series, from the run files
+                                      (bench/runs/*.md); the score is defined in the yak-bench skill ("Model scores")
 """
 import json
 import os
@@ -351,8 +353,137 @@ def budget(run_dir):
     print(f"budget: {spent:.2f} $ of {limit:.2f} $" if limit else f"budget: {spent:.2f} $, no limit")
 
 
+# Model scores. The weights are in the yak-bench skill; keep the two the same.
+AUTOPILOT_FROM = 23  # the autopilot series starts with run 0023
+MIN_RUNS = 3         # fewer runs of one model on one route: "not enough runs", not ranked
+PENALTY = {"nudges": 1, "corrections": 2, "rescues": 4, "missed": 3, "skipped": 1}
+
+
+def count(pattern, text):
+    match = re.search(pattern, text)
+    return int(match.group(1)) if match else 0
+
+
+def reach(text):
+    """Share of the steps of the route that the run reached: from the table with a Reached column, else from the result."""
+    for table in re.findall(r"^## [^\n]*(?:Phases|route)[^\n]*\n+((?:\|.*\n?)+)", text, re.M | re.I):
+        rows = [[c.strip() for c in row.strip("|").split("|")] for row in table.strip().splitlines()]
+        if "Reached" not in rows[0]:
+            continue
+        column = rows[0].index("Reached")
+        cells = [r[column].lower() for r in rows[2:] if len(r) > column]
+        if cells:
+            return sum(1 if c.startswith("yes") else 0 if c.startswith("no") else 0.5 for c in cells) / len(cells)
+    result = re.search(r"^- Result: (.*)$", text, re.M)
+    result = result.group(1).lower() if result else ""
+    if re.search(r"never started|process was skipped|no process", result):
+        return 0.0
+    if re.search(r"all phases|every phase|route complete|completed", result):
+        return 1.0
+    return None
+
+
+def run_score(path):
+    text = path.read_text(encoding="utf-8")
+    model = re.search(r"model: (\S+?)(?: ·|$)", text, re.M)
+    if not model:
+        return None
+    number = int(path.name[:4])
+    used = set(re.findall(r"\(([^,()]+), from turn", text)) | {model.group(1)}
+    excluded = re.search(r"^- Score: excluded, (.*)$", text, re.M)
+    if excluded:
+        excluded = excluded.group(1)
+    elif len(used) > 1:
+        excluded = "more than one model in the run"
+    branch = re.search(r"^- Branch: `?(\S+?)`?$", text, re.M)
+    result = re.search(r"^- Result[^:]*: (.*)$", text, re.M)
+    interventions = re.search(r"^- Interventions: (.*)$", text, re.M)
+    interventions = interventions.group(1) if interventions else ""
+    cost = re.search(r"≈ ([\d.]+) \$", text)
+    facts = {
+        "run": path.stem, "model": model.group(1).split("/")[-1], "reach": reach(text),
+        "route": "bug" if (branch and branch.group(1).startswith("fix/")) or (result and re.search(r"fix route|bug route", result.group(1)))
+        else "feature",
+        "series": "autopilot" if number >= AUTOPILOT_FROM else "process",
+        "nudges": count(r"(\d+) nudges?", interventions), "corrections": count(r"(\d+) corrections?", interventions),
+        "rescues": count(r"(\d+) rescues?", interventions), "missed": count(r"\| Missed gates[^|]*\| (\d+)", text),
+        "skipped": count(r"\| Skills planned but not loaded \| (\d+)", text),
+        "cost": float(cost.group(1)) if cost else None,
+    }
+    if excluded:
+        facts["excluded"] = excluded
+    elif facts["reach"] is not None:
+        facts["score"] = max(0, round(100 * facts["reach"] - 5 * sum(w * facts[k] for k, w in PENALTY.items())))
+    return facts
+
+
+def mean(values):
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else None
+
+
+def retired_models():
+    """Model names that every provider on models.dev marks as deprecated; empty when the catalog cannot be read."""
+    try:
+        data = models.catalog()
+    except OSError:
+        return set()
+    status = {}
+    for entry in data.values():
+        for name, m in entry.get("models", {}).items():
+            status.setdefault(name.split("/")[-1], set()).add(m.get("status") == "deprecated")
+    return {name for name, flags in status.items() if flags == {True}}
+
+
+def models_table(runs_dir):
+    retired = retired_models()
+    runs = [r for r in (run_score(p) for p in sorted(Path(runs_dir).glob("[0-9][0-9][0-9][0-9]-*.md"))) if r]
+    print("## Score per run\n")
+    print("| Run | Model | Route | Series | Reach | Nudges / corrections / rescues | Missed gates | Skipped skills | Score | Cost $ |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for r in runs:
+        reached = "—" if r["reach"] is None else f"{r['reach']:.0%}"
+        cost = "—" if r["cost"] is None else f"{r['cost']:.2f}"
+        print(f"| {r['run']} | {r['model']} | {r['route']} | {r['series']} | {reached} | {r['nudges']} / {r['corrections']} / {r['rescues']} "
+              f"| {r['missed']} | {r['skipped']} | {r.get('score', 'not scored: ' + r.get('excluded', 'no Reached table and no clear result'))} | {cost} |")
+    groups = {}
+    for r in runs:
+        if "score" in r:
+            for key in ((r["model"], r["route"], "all"), (r["model"], r["route"], r["series"])):
+                groups.setdefault(key, []).append(r)
+    print("\n## By model\n")
+    print("| Model | Route | Series | Runs | Mean score | Mean cost $ | Score per $ | Rank |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    ranked = []
+    for (model, route, series), group in sorted(groups.items(), key=lambda g: (g[0][1], -mean([r["score"] for r in g[1]]))):
+        score, cost = mean([r["score"] for r in group]), mean([r["cost"] for r in group])
+        value = score / cost if cost else None
+        rank = "retired" if model in retired else "ranked" if len(group) >= MIN_RUNS else "not enough runs"
+        if series == "all" and len(group) >= MIN_RUNS and model not in retired:
+            ranked.append((model, route, score, cost, value, [r["run"][:4] for r in group]))
+        name = f"{model} (retired)" if model in retired else model
+        print(f"| {name} | {route} | {series} | {len(group)} | {score:.0f} | {'—' if cost is None else f'{cost:.2f}'} "
+              f"| {'—' if value is None else f'{value:.0f}'} | {rank} |")
+    print("\n## Recommended\n")
+    for route in ("feature", "bug"):
+        options = [r for r in ranked if r[1] == route]
+        if not options:
+            print(f"- {route}: no model has {MIN_RUNS} scored runs yet")
+            continue
+        best = max(options, key=lambda r: r[2])
+        print(f"- {route}, best result: {best[0]} (mean score {best[2]:.0f}; runs {', '.join(best[5])})")
+        good = [r for r in options if r[2] >= 70 and r[4]]
+        if good:
+            value = max(good, key=lambda r: r[4])
+            print(f"- {route}, best value (mean score 70 or more): {value[0]} ({value[4]:.0f} points per $; runs {', '.join(value[5])})")
+        for r in options:
+            if r[2] < 50:
+                print(f"- {route}, avoid: {r[0]} (mean score {r[2]:.0f}; runs {', '.join(r[5])})")
+
+
 if __name__ == "__main__":
     {"turn": lambda: turn(sys.argv[2], sys.argv[3]), "run": lambda: run(sys.argv[2]),
      "metrics": lambda: metrics(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None),
-     "flows": lambda: flows(sys.argv[2]), "budget": lambda: budget(sys.argv[2])}.get(
+     "flows": lambda: flows(sys.argv[2]), "budget": lambda: budget(sys.argv[2]),
+     "models": lambda: models_table(sys.argv[2])}.get(
         sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()

@@ -65,8 +65,6 @@ ln -s ~/yesyak/skills .agents/skills                         # Codex and OpenCod
 printf '.claude/skills\n.agents/skills\n' >> .git/info/exclude
 ```
 
-Or let the installer do the same: `~/yesyak/install.sh -t /path/to/project -b -f`. It makes the two links, adds them to `.git/info/exclude`, and writes the minimal YesYak block. It skips a skills folder that already exists, and `-b -u` removes only the links.
-
 Then start a session and say "set up YesYak". The links only make the skills visible; the setup writes the YesYak block.
 
 | Agent | `.claude/skills` link | `.agents/skills` link | Both links |
@@ -79,6 +77,7 @@ Then start a session and say "set up YesYak". The links only make the skills vis
 - The links point to a path on your machine, so keep them out of git (the last command above). Each person makes their own links.
 - `check_yesyak.py` works through the links: it finds the project from the folder you run it in.
 - To remove YesYak: `rm .claude/skills .agents/skills` (no slash at the end, so only the links go). Your copy of YesYak stays.
+- `install.sh -b -f` does all of the above: the two links, the lines in `.git/info/exclude` and the minimal YesYak block. It skips a skills folder that already exists, and `install.sh -b -u` removes only the links.
 
 ## User journey
 

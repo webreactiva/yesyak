@@ -82,11 +82,13 @@ for d in "${dirs[@]}"; do
       echo "omitido  $d (ya existe; usa la instalación por skill, sin -f)" >&2
     else
       mkdir -p "$(dirname "$dest")" && ln -s "$SRC" "$dest" && echo "enlazado $d -> $SRC"; linked=1
-      exclude="$(git -C "$target" rev-parse --git-path info/exclude 2>/dev/null || true)"
+      # The exclude pattern is relative to the root of the repository, which can be above the target.
+      exclude="$(git -C "$target" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null || true)"
+      prefix="$(git -C "$target" rev-parse --show-prefix 2>/dev/null || true)"
       if [ -n "$exclude" ]; then
-        case "$exclude" in /*) ;; *) exclude="$target/$exclude" ;; esac
-        if ! grep -qsxF "/$d" "$exclude"; then
-          mkdir -p "$(dirname "$exclude")" && echo "/$d" >> "$exclude" && echo "escrito  /$d en .git/info/exclude"
+        pattern="/$prefix$d"
+        if ! grep -qsxF "$pattern" "$exclude"; then
+          mkdir -p "$(dirname "$exclude")" && echo "$pattern" >> "$exclude" && echo "escrito  $pattern en .git/info/exclude"
         fi
       fi
     fi

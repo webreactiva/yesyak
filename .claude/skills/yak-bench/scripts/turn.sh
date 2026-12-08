@@ -55,7 +55,7 @@ venv_path=""
 # The fake HOME hides rustup's toolchains; keep them, with a per-run cargo cache. RUSTUP_TOOLCHAIN passes through.
 [ -d "$HOME/.rustup" ] && venv_path+="RUSTUP_HOME='$HOME/.rustup' CARGO_HOME='$run/cargo-home' ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN='$RUSTUP_TOOLCHAIN' }"
 # The same for the browsers that Playwright installed under the real HOME.
-pw="$HOME/Library/Caches/ms-playwright"; [ -d "$pw" ] || pw="$HOME/.cache/ms-playwright"
+pw=${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright}; [ -d "$pw" ] || pw="$HOME/.cache/ms-playwright"
 [ -d "$pw" ] && venv_path+="PLAYWRIGHT_BROWSERS_PATH='$pw' "
 password=$(read_meta "d.get('password') or ''")
 if [ -z "$password" ]; then

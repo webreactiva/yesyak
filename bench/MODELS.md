@@ -52,6 +52,9 @@ Read with care: the runs used different projects and tasks, and most models have
 | 0042-inflect-inf-b | deepseek-v4.1-flash | bug | autopilot | 100% | 0 / 0 / 0 | 0 | 0 | 100 | 0.10 |
 | 0043-tenacity-stats-a | deepseek-v4.1-flash | bug | autopilot | — | 0 / 0 / 0 | 0 | 0 | not scored: no Reached table and no clear result | 0.22 |
 | 0044-tenacity-stats-b | deepseek-v4.1-flash | bug | autopilot | — | 0 / 0 / 0 | 0 | 0 | not scored: no Reached table and no clear result | 0.29 |
+| 0045-butaca-pilot-series | deepseek-v4.1-flash | feature | autopilot | — | 1 / 0 / 0 | 0 | 0 | not scored: the run found the bug that 0046 tests, and it switched skills between pieces | 0.17 |
+| 0046-butaca-pilot-v2 | deepseek-v4.1-flash | feature | autopilot | 100% | 0 / 0 / 0 | 0 | 0 | 100 | 0.44 |
+| 0047-butaca-setup-once | deepseek-v4.1-flash | feature | autopilot | — | 0 / 0 / 0 | 0 | 0 | not scored: a setup test stopped in phase 4 | 0.07 |
 
 ## By model
 
@@ -69,9 +72,9 @@ Read with care: the runs used different projects and tasks, and most models have
 | glm-5.3-flash | feature | all | 1 | 100 | 1.40 | 72 | not enough runs |
 | glm-5.3-flash | feature | autopilot | 1 | 100 | 1.40 | 72 | not enough runs |
 | deepseek-v4.1-flash | feature | process | 4 | 90 | 0.20 | 447 | ranked |
+| deepseek-v4.1-flash | feature | all | 9 | 87 | 0.22 | 394 | ranked |
 | claude-sonnet-5-5 | feature | autopilot | 4 | 86 | 5.20 | 17 | ranked |
-| deepseek-v4.1-flash | feature | all | 8 | 86 | 0.19 | 443 | ranked |
-| deepseek-v4.1-flash | feature | autopilot | 4 | 81 | 0.19 | 439 | ranked |
+| deepseek-v4.1-flash | feature | autopilot | 5 | 85 | 0.24 | 359 | ranked |
 | claude-sonnet-5-5 | feature | all | 8 | 75 | 3.49 | 21 | ranked |
 | claude-sonnet-5-5 | feature | process | 4 | 63 | 1.77 | 35 | ranked |
 | minimax-m2.7 | feature | process | 1 | 55 | 0.29 | 188 | not enough runs |
@@ -82,8 +85,8 @@ Read with care: the runs used different projects and tasks, and most models have
 
 ## Recommended
 
-- feature, best result: deepseek-v4.1-flash (mean score 86; runs 0003, 0007, 0011, 0017, 0024, 0026, 0039, 0040)
-- feature, best value (mean score 70 or more): deepseek-v4.1-flash (443 points per $; runs 0003, 0007, 0011, 0017, 0024, 0026, 0039, 0040)
+- feature, best result: deepseek-v4.1-flash (mean score 87; runs 0003, 0007, 0011, 0017, 0024, 0026, 0039, 0040, 0046)
+- feature, best value (mean score 70 or more): deepseek-v4.1-flash (394 points per $; runs 0003, 0007, 0011, 0017, 0024, 0026, 0039, 0040, 0046)
 - feature, avoid: minimax-m2.7 (mean score 45; runs 0006, 0035, 0037)
 - bug, best result: deepseek-v4.1-flash (mean score 94; runs 0005, 0012, 0021, 0023, 0025, 0027, 0036, 0041, 0042)
 - bug, best value (mean score 70 or more): deepseek-v4.1-flash (1282 points per $; runs 0005, 0012, 0021, 0023, 0025, 0027, 0036, 0041, 0042)

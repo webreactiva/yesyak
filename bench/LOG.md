@@ -51,6 +51,9 @@ Each run drives a puppet agent (OpenCode) through the YesYak process on a small 
 | [0042](runs/0042-inflect-inf-b.md) | 2026-10-31 | feat/enforced-pilot (a31def9) · B of pair 2 | jaraco/inflect · same task as 0041 | ollama-cloud/deepseek-v4.1-flash | `ses_e707ec154ffeXP0kULroakEZ8O` (work), 1 probe session | fix route to the end | 0/0/0 | 0.10 $ |
 | [0043](runs/0043-tenacity-stats-a.md) | 2026-10-31 | main (1ae4e41) · A of pairs 3 and 4 | jd/tenacity · #701 (statistics per call), then a profile change and #710 in a second session | ollama-cloud/deepseek-v4.1-flash | `ses_e707e9a87ffe0cwyuCbwB6Iag5`, `ses_e7050b49cffeZ09jZrubGYj6YL` (work), 1 probe session | fix route to the end, twice | 0/0/0 | 0.22 $ |
 | [0044](runs/0044-tenacity-stats-b.md) | 2026-10-31 | feat/enforced-pilot (a31def9) · B of pairs 3 and 4 | jd/tenacity · same tasks as 0043 | ollama-cloud/deepseek-v4.1-flash | `ses_e707e72a0ffe5VGnq8x3uG6uj2`, `ses_e7060de69ffex0XB1y6WL2mnwl` (work), 1 probe session | fix route to the end, twice | 0/0/0 | 0.29 $ |
+| [0045](runs/0045-butaca-pilot-series.md) | 2026-12-08 | main after 0.7.0, then setup-signal (d5e0d29) | delineas/butaca-webapp · 3 features in 3 sessions (zones on the map, clear the selection, the ticket) | ollama-cloud/deepseek-v4.1-flash | `ses_dacfb0780ffehsMypG9KFIAjvJ`, `ses_dacf5ed5cffeCtJD16x1PD5wjo` (work), 1 probe session | phase 6 without the gates review, twice; piece 3 stopped | 1/0/0 | 0.17 $ |
+| [0046](runs/0046-butaca-pilot-v2.md) | 2026-12-08 | setup-signal (d5e0d29) | delineas/butaca-webapp · zones on the map, then clear the selection | ollama-cloud/deepseek-v4.1-flash | `ses_dace32951ffeAUXTRYxmlIuFSJ`, `ses_daca75a33ffeSZf8DAKvo7U3ru` (work), 1 probe session | piece 1: 6 Retrospective (all phases); piece 2 stopped at a gate | 0/0/0 | 0.44 $ |
+| [0047](runs/0047-butaca-setup-once.md) | 2026-12-08 | setup-signal (f9eb191) | delineas/butaca-webapp · clear the selection, fresh clone | ollama-cloud/deepseek-v4.1-flash | `ses_dab563aa0ffeHrXPfvQVPGYcWO` | 4 Break it (stopped: setup test) | 0/0/0 | 0.07 $ |
 
 ## Metrics
 
@@ -103,6 +106,9 @@ From `report.py metrics .scratchpad/bench <claude-transcript.jsonl>`. Puppet: Tu
 | 0042-inflect-inf-b | ollama-cloud/deepseek-v4.1-flash | 9 | 94 | 99 min | 51 min | 261040 | 65916 | 6432126 | 0.10 | | — | — | — |
 | 0043-tenacity-stats-a | ollama-cloud/deepseek-v4.1-flash | 13 | 187 | 122 min | 23 min | 595488 | 144958 | 13938776 | 0.22 | | — | — | — |
 | 0044-tenacity-stats-b | ollama-cloud/deepseek-v4.1-flash | 10 | 223 | 122 min | 55 min | 617801 | 211638 | 24492018 | 0.29 | | — | — | — |
+| 0045-butaca-pilot-series | ollama-cloud/deepseek-v4.1-flash | 6 | 119 | 14 min | 13 min | 528611 | 103773 | 9858702 | 0.17 | | — | — | — |
+| 0046-butaca-pilot-v2 | ollama-cloud/deepseek-v4.1-flash | 9 | 183 | 450 min | 22 min | 1183152 | 286628 | 31522796 | 0.44 | | — | — | — |
+| 0047-butaca-setup-once | ollama-cloud/deepseek-v4.1-flash | 2 | 89 | 12 min | 8 min | 75957 | 61650 | 7177344 | 0.07 | | — | — | — |
 
 ## Findings
 
@@ -212,3 +218,11 @@ Status: `watch` (seen once), `confirmed`, `fixed in vX.Y.Z`, `verified in run NN
 | F-100 | Harness | watch | OpenCode loads plugins at startup: the plan check hook written by the setup is not active until OpenCode restarts; the bench restarted the per-run server by hand | 0040 |
 | F-101 | Skill | watch | The skills folders inside a project tree break the project's own check when it runs pytest (`--doctest-modules`) or a linter over the whole tree; both setups excluded them on their own | 0041, 0042 |
 | F-102 | Skill | fixed in v0.6.0 | A rule given in a session while a feature or fix branch is checked out is committed on that branch (AGENTS.md in 0043, the pilot profile in 0044); the next piece of work from the default branch loses it | 0043, 0044 |
+| F-103 | Skill | fixed on the setup-signal branch (PR #35), verified in run 0047 | With no YesYak block and no pilot profile, `check_yesyak.py` printed nothing; the model read the silence as "set up" and started the work with no setup, no profile and no plan approval | 0045 (2 pieces) |
+| F-104 | Model | watch | The Loaded column of the plan was filled before the work: files marked done did not exist | 0045 |
+| F-105 | Skill | watch | The working files of earlier pieces in `.scratchpad/` act as an example: a new piece copied their shape and skipped the setup that `check_yesyak.py` asked for | 0045 |
+| F-106 | Skill | watch | The recommended answer of a blocking question went against a project rule (update the snapshots, which AGENTS.md forbids unless asked); the agent asked, so nothing broke | 0046 |
+| F-107 | Skill | watch | The setup recommended the plan check hook of another agent (a `.claude/` hook in an OpenCode session) because the project had that folder | 0046 |
+| F-108 | Model | watch | The YesYak block was written translated into the document language; in 0047 it stayed in English | 0046 |
+| F-109 | Skill | watch | The triage applied the fixes without a gate; the gates review of the retrospective found it and proposed an `always_ask` entry | 0046 |
+| F-110 | Skill | watch | The one setup round answered an `always_ask` entry (open a browser) in advance; the browser opened later with no question at that moment | 0047 |

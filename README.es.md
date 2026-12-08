@@ -16,12 +16,11 @@ https://github.com/user-attachments/assets/ff93a755-f03a-414a-b94b-6545d0f5622f
 
 ## Empieza
 
-<p align="center"><img src="assets/link-and-pilot.es.svg" width="360" alt="De la instalación a la pull request: instala las skills con npx skills add, di set up YesYak, envía /yak-pilot con la tarea y aprueba el plan una vez. El agente ejecuta las seis fases solo y se para solo en los gates. Tú revisas una pull request local."></p>
+<p align="center"><img src="assets/link-and-pilot.es.svg" width="360" alt="De la instalación a la pull request: instala las skills con npx skills add, envía /yak-pilot con la tarea, responde una vez las preguntas de configuración y de la tarea y aprueba el plan. El agente ejecuta las seis fases solo y se para solo en los gates. Tú revisas una pull request local."></p>
 
 1. En la raíz del proyecto: `npx skills add webreactiva/yesyak`. Elige todas las skills.
-2. Abre una sesión nueva del agente y di "set up YesYak". Responde sus preguntas una vez.
-3. Dale la tarea al piloto: `/yak-pilot Que los clientes puedan cancelar un pedido antes del envío`. En un agente sin comandos con barra, nómbralo: "yak-pilot: …". Te enseña un plan corto; apruébalo y responde solo donde se pare.
-4. Si te pierdes, pregunta "what now?" ("¿y ahora qué?").
+2. Abre una sesión nueva del agente y dale la tarea al piloto: `/yak-pilot Que los clientes puedan cancelar un pedido antes del envío`. En un agente sin comandos con barra, nómbralo: "yak-pilot: …". La primera vez también configura YesYak: su primer mensaje junta las preguntas de configuración y las de la tarea. Después te enseña una vista previa de la configuración y un plan corto; apruébalo una vez y responde solo donde se pare.
+3. Si te pierdes, pregunta "what now?" ("¿y ahora qué?").
 
 ## Instalación
 
@@ -32,7 +31,7 @@ npx skills add webreactiva/yesyak --skill '*' --agent claude-code -y    # todo, 
 
 Usa el ámbito del proyecto (el de por defecto dentro de un proyecto), para que todo el equipo tenga el mismo proceso. `npx skills update` las actualiza. Después de actualizar, ejecuta `python3 <carpeta de skills>/ask-yak/scripts/check_yesyak.py`: avisa de los ajustes que la versión nueva rompe.
 
-Las skills no hacen nada hasta que el proyecto tiene el bloque YesYak en AGENTS.md. Lo escribe el paso 2.
+Las skills no hacen nada hasta que el proyecto tiene el bloque YesYak en AGENTS.md. Lo escribe la primera ejecución de `/yak-pilot` (o di "set up YesYak" antes de cualquier tarea).
 
 Otras dos formas:
 

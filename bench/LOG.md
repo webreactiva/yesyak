@@ -212,3 +212,10 @@ Status: `watch` (seen once), `confirmed`, `fixed in vX.Y.Z`, `verified in run NN
 | F-100 | Harness | watch | OpenCode loads plugins at startup: the plan check hook written by the setup is not active until OpenCode restarts; the bench restarted the per-run server by hand | 0040 |
 | F-101 | Skill | watch | The skills folders inside a project tree break the project's own check when it runs pytest (`--doctest-modules`) or a linter over the whole tree; both setups excluded them on their own | 0041, 0042 |
 | F-102 | Skill | fixed in v0.6.0 | A rule given in a session while a feature or fix branch is checked out is committed on that branch (AGENTS.md in 0043, the pilot profile in 0044); the next piece of work from the default branch loses it | 0043, 0044 |
+| F-103 | Skill | fixed on the setup-signal branch | With no YesYak block and no pilot profile, `check_yesyak.py` printed nothing; the model read the silence as "set up" and started the work with no setup, no profile and no plan approval | 0045 (2 pieces) |
+| F-104 | Model | watch | The Loaded column of the plan was filled before the work: files marked done did not exist | 0045 |
+| F-105 | Skill | watch | The working files of earlier pieces in `.scratchpad/` act as an example: a new piece copied their shape and skipped the setup that `check_yesyak.py` asked for | 0045 |
+| F-106 | Skill | watch | The recommended answer of a blocking question went against a project rule (update the snapshots, which AGENTS.md forbids unless asked); the agent asked, so nothing broke | 0046 |
+| F-107 | Skill | watch | The setup recommended the plan check hook of another agent (a `.claude/` hook in an OpenCode session) because the project had that folder | 0046 |
+| F-108 | Model | watch | The YesYak block was written translated into the document language; in 0047 it stayed in English | 0046 |
+| F-109 | Skill | watch | The triage applied the fixes without a gate; the gates review of the retrospective found it and proposed an `always_ask` entry | 0046 |

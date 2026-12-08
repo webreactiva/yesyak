@@ -2,6 +2,18 @@
 
 Versions follow semantic versioning. Before 1.0, a minor version can change a contract that settings files in other projects use (a skill name, a Replaceable heading, a phase number); its entry says so.
 
+## 0.7.0 · 2026-12-08
+
+From issues #8, #11, #12, #13, #21 and #22, and the skill audit of #2.
+
+- `yak-pilot` sets up the project on its first run. When the YesYak block or the pilot profile is missing, its first message asks the setup questions of `customize-yak` together with the questions about the task, shows one preview for the setup and the plan, and asks once. The setup commit stays on the default branch, apart from the work. "Set up YesYak" still works as a separate step.
+- Gate tally: the gates review of `session-retrospective-rules` adds its counts to `.scratchpad/gate-tally.json` (local, not in git), so they add up across pieces of work. `check_yesyak.py --tally` proposes to remove a gate after 5 approvals in a row without a change, or after "do not ask me this again". A change, a missed gate or a declined proposal sets the streak to 0. Nothing changes without a yes that names the change.
+- `install.sh -f` links the whole `skills/` folder with one symlink per skills folder and adds it to `.git/info/exclude`. It skips a skills folder that already exists. `-u` removes the link.
+- `customize-yak` excludes the skills folders from a check tool that sweeps the whole tree, and the YesYak block sends a rule about when to ask, or what never to do, to the pilot profile (#21, #22). The plan check tests moved out of the installed skill, so a project test runner no longer collects them.
+- Benchmark: `report.py models` scores each run and ranks the models by route and series (`bench/MODELS.md`). The skill inventory is in `docs/skill-inventory.md`.
+
+Contract changes for projects that use YesYak: the minimal block that `install.sh` writes has a new last line ("the first `yak-pilot` run does the setup"); a block that `customize-yak` wrote does not change. The YesYak block template has a new line about the pilot profile: run `customize-yak` again ("clean up the YesYak block") to add it. `check_yesyak.py` has a new option, `--tally`; without it the output is the same as before.
+
 ## 0.6.0 · 2026-10-31
 
 From issues #6, #17 and #18: the Loaded column of benchmark runs 0033 and 0034 (F-092), and the enforced mode A/B series, runs 0039 to 0044 (`bench/series/0039-enforced-ab.md`). In that series the enforced mode missed no gate and ran the red team on every risky change; the control missed two gates; it cost 13 % more. A rule to run each phase in a fresh subagent was tried and dropped: no run followed it.

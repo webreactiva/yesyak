@@ -210,7 +210,7 @@ Each card says when to use the skill, what it makes, what comes next, the sectio
 
 ### session-retrospective-rules
 - When: the work is delivered, or the user asks what went wrong
-- Makes: `.scratchpad/<slug>/retrospective.md`, guards
+- Makes: `.scratchpad/<slug>/retrospective.md`, `.scratchpad/gate-tally.json`, guards
 - Next: `handoff-and-resume` if the work pauses; otherwise the entry points
 - Replaceable: none
 - Off: not allowed

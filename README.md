@@ -22,7 +22,7 @@ The skills follow the open SKILL.md format. Each skill works on its own, except 
 
 ## Quick start
 
-<p align="center"><img src="assets/link-and-pilot.svg" width="360" alt="From install to pull request: install the skills with npx skills add, say set up YesYak, send /yak-pilot with the task and approve the plan once. The agent runs the six phases alone and stops only at gates. You review a local pull request."></p>
+<p align="center"><img src="assets/link-and-pilot.svg" width="360" alt="From install to pull request: install the skills with npx skills add, send /yak-pilot with the task, answer the setup and task questions once and approve the plan. The agent runs the six phases alone and stops only at gates. You review a local pull request."></p>
 
 1. In the root of your project: `npx skills add webreactiva/yesyak`. Take all the skills.
 2. Start a new agent session and give the pilot the task: `/yak-pilot Let customers cancel an order before it ships` or `/yak-pilot Cancelling a shipped order returns a 500`. In an agent without slash commands, name it: "yak-pilot: …". The first run also sets up YesYak: its first message asks the setup questions and the questions about the task together. Then it shows one preview of the setup and a short plan. Approve it once, then answer only where it stops for you. A plain request without the name usually starts it too (the YesYak block says so), but the name is the sure way.
@@ -48,7 +48,7 @@ Use the project scope (the default inside a project), so the skills go to the pr
 
 The skills do nothing until the project has the YesYak block in AGENTS.md. Step 2 of the user journey writes it. Without the block, agents often skip the skills for a small change.
 
-Alternative: clone this repository and run `./install.sh -t /path/to/project`. It links the skills and also writes a minimal YesYak block, `@AGENTS.md` in CLAUDE.md and `.scratchpad/` in `.gitignore`. Then the agent offers step 2 by itself. `./install.sh -h` lists the options.
+Alternative: clone this repository and run `./install.sh -t /path/to/project`. It links the skills and also writes a minimal YesYak block, `@AGENTS.md` in CLAUDE.md and `.scratchpad/` in `.gitignore`. The first `/yak-pilot <task>` then does the setup. `./install.sh -h` lists the options.
 
 ### Link one folder
 

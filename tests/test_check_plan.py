@@ -21,14 +21,15 @@ ROWS = [
 ]
 
 
-def plan(loaded_until, answer="", rows=ROWS):
+def plan(loaded_until, answer="", rows=ROWS, approved="Q-00"):
+    approval = f"- Plan approved: {approved}\n" if approved else ""
     steps = "\n".join(f"| {s} | {k} | yes | required | {'yes' if i < loaded_until else ''} |" for i, (s, k) in enumerate(rows))
     return f"""# Progress: orders-cancel
 
 ## Plan
 
 - Route: feature-delivery-pipeline · preset: approver
-
+{approval}
 | Step | Skill | Runs | Why | Loaded |
 | --- | --- | --- | --- | --- |
 | Interview | on-the-spot | no | answered in section 2 | — |
@@ -46,7 +47,7 @@ class CheckPlan(unittest.TestCase):
     def run_check(self, text, log="", ended=False):
         folder = Path(tempfile.mkdtemp())
         (folder / "progress.md").write_text(text)
-        (folder / "unattended-decisions.md").write_text(log)
+        (folder / "unattended-decisions.md").write_text("### Q-00 Phase 0 · plan approval\n- Chosen by: user\n\n" + log)
         if ended:
             (folder / "retrospective.md").write_text("")
         return check_plan.check(folder / "progress.md")[0]
@@ -90,6 +91,15 @@ class CheckPlan(unittest.TestCase):
         problems = self.run_check(plan(0, rows=rows).replace("| Triage | triage-findings-list | yes |", "| Triage | triage-findings-list | no |"))
         self.assertIn("required step verify-against-spec is not in the plan", problems)
         self.assertIn("required step triage-findings-list is left out without a gate that names it", problems)
+
+    def test_work_started_without_plan_approval(self):
+        problems = self.run_check(plan(3, approved=None))
+        self.assertTrue(any("no '- Plan approved: Q-NN' line" in p for p in problems), problems)
+        self.assertEqual(self.run_check(plan(0, approved=None)), [])  # nothing loaded yet: the work has not started
+
+    def test_observer_needs_no_plan_approval(self):
+        text = plan(3, approved=None).replace("preset: approver", "preset: observer")
+        self.assertEqual(self.run_check(text), [])
 
     def test_hook_exit_codes(self):
         folder = Path(tempfile.mkdtemp())

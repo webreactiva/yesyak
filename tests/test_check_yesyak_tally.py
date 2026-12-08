@@ -24,7 +24,14 @@ class GateTally(unittest.TestCase):
                 Path(root, ".scratchpad", "gate-tally.json").write_text(tally if isinstance(tally, str) else json.dumps(tally))
             env = {**os.environ, "HOME": root}
             result = subprocess.run(["python3", str(SCRIPT), *(options or ("--tally",))], cwd=root, env=env, capture_output=True, text=True)
-            return result.returncode, result.stdout
+            return result.returncode, "".join(l for l in result.stdout.splitlines(True) if not l.startswith("setup: "))
+
+    def test_a_project_without_setup_says_so(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "AGENTS.md").write_text("# Project\n")
+            out = subprocess.run(["python3", str(SCRIPT)], cwd=root, env={**os.environ, "HOME": root}, capture_output=True, text=True).stdout
+        self.assertIn("setup: AGENTS.md has no YesYak block", out)
+        self.assertIn("setup: no pilot profile", out)
 
     def test_no_tally_prints_nothing(self):
         self.assertEqual(self.check(None), (0, ""))

@@ -142,7 +142,7 @@ A skill finding changes a skill when it is confirmed: seen in two runs, or in on
 
 ## 7. Log, commit and release
 
-1. Add the run to `bench/LOG.md`: one row in the runs table, the metrics table again from `report.py metrics`, the skills column of `bench/FLOWS.md` again from `report.py flows` (and a row in its runs table), `bench/MODELS.md` again from `report.py models bench/runs`, and new or changed rows in the findings table (`F-NNN`, class, status `watch` / `confirmed` / `fixed in vX.Y.Z` / `verified in run NNNN`, evidence).
+1. Add the run to `bench/LOG.md`: one row in the runs table, the metrics table again from `report.py metrics`, the skills column of `bench/FLOWS.md` again from `report.py flows` (and a row in its runs table), `bench/MODELS.md` again from `report.py models bench/runs`, and new or changed rows in the findings table (`F-NNN`, class, status `watch` / `confirmed` / `fixed in vX.Y.Z` / `verified in run NNNN`; review the `watch` rows after 20 runs: `closed` or `task: #N`, evidence).
 2. Commit with `git-commit-organizer`: skill changes (scope `skills`), bench changes (scope `bench`) and the log, each in its own commits.
 3. If the skills changed, cut a release: add an entry to `CHANGELOG.md`, bump the version (0.x: minor for a new skill, rule or renamed contract; patch for a fix), and tag `vX.Y.Z` on the commit. Push tags only when the user asks.
 4. Tell the user: the run in three lines, the findings, the changes, the new version and the next run you propose.

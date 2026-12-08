@@ -55,7 +55,7 @@ venv_path=""
 # The fake HOME hides rustup's toolchains; keep them, with a per-run cargo cache. RUSTUP_TOOLCHAIN passes through.
 [ -d "$HOME/.rustup" ] && venv_path+="RUSTUP_HOME='$HOME/.rustup' CARGO_HOME='$run/cargo-home' ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN='$RUSTUP_TOOLCHAIN' }"
 # The same for the browsers that Playwright installed under the real HOME.
-pw="$HOME/Library/Caches/ms-playwright"; [ -d "$pw" ] || pw="$HOME/.cache/ms-playwright"
+pw=${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright}; [ -d "$pw" ] || pw="$HOME/.cache/ms-playwright"
 [ -d "$pw" ] && venv_path+="PLAYWRIGHT_BROWSERS_PATH='$pw' "
 password=$(read_meta "d.get('password') or ''")
 if [ -z "$password" ]; then
@@ -81,7 +81,7 @@ if [ -z "$port" ] || ! nc -z 127.0.0.1 "$port" 2>/dev/null; then
   python3 -c "import json;p='$meta';d=json.load(open(p));d['port']=$port;json.dump(d,open(p,'w'),indent=2)"
 fi
 
-args=(run --server "http://127.0.0.1:$port" -m "$model" --auto --format json)
+args=(run --attach "http://127.0.0.1:$port" -m "$model" --auto --format json)
 [ -n "$session" ] && args+=(-s "$session") || args+=(--title "yak-bench $run_id")
 
 # The message goes through a file, so quotes in it never reach the shell.

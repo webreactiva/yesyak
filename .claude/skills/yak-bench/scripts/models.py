@@ -14,7 +14,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-BANNED = re.compile(r"kimi[-_. ]?k[-_. ]?3|astra", re.I)
+BANNED = re.compile(r"kimi[-_. ]?k[-_. ]?3|astra|glm[-_. ]?5[-_. ]?4", re.I)
 YESYAK = Path(__file__).resolve().parents[4]
 BENCH = Path(os.environ.get("YAKBENCH_DIR", YESYAK / ".scratchpad" / "bench"))
 CACHE = BENCH / "models-dev.json"

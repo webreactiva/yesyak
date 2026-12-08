@@ -76,6 +76,7 @@ Then start a session and send the first `/yak-pilot <task>`, or say "set up YesY
 - The links point to a path on your machine, so keep them out of git (the last command above). Each person makes their own links.
 - `check_yesyak.py` works through the links: it finds the project from the folder you run it in.
 - To remove YesYak: `rm .claude/skills .agents/skills` (no slash at the end, so only the links go). Your copy of YesYak stays.
+- `install.sh -b -f` does all of the above: the two links, the lines in `.git/info/exclude` and the minimal YesYak block. It skips a skills folder that already exists, and `install.sh -b -u` removes only the links.
 
 ## User journey
 

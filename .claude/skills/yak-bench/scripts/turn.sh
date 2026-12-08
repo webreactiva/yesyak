@@ -81,7 +81,7 @@ if [ -z "$port" ] || ! nc -z 127.0.0.1 "$port" 2>/dev/null; then
   python3 -c "import json;p='$meta';d=json.load(open(p));d['port']=$port;json.dump(d,open(p,'w'),indent=2)"
 fi
 
-args=(run --attach "http://127.0.0.1:$port" -m "$model" --auto --format json)
+args=(run --server "http://127.0.0.1:$port" -m "$model" --auto --format json)
 [ -n "$session" ] && args+=(-s "$session") || args+=(--title "yak-bench $run_id")
 
 # The message goes through a file, so quotes in it never reach the shell.

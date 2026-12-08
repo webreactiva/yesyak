@@ -326,6 +326,13 @@ def main():
             print(line)
     for line in pilot_lines(next(iter(project_pilot), None), next(iter(user_pilot), None)):
         print(line)
+    # Silence must not read as "set up": a weak model took an empty output as a project with nothing to do.
+    if block is None and not args.dev:
+        print("setup: AGENTS.md has no YesYak block: do the first-install rounds of customize-yak before the work")
+    elif block is not None and "not set up" in block:
+        print("setup: the YesYak block is the minimal one of install.sh: do the first-install rounds of customize-yak before the work")
+    if not project_pilot and not user_pilot and not args.dev:
+        print("setup: no pilot profile: ask the Pilot profile round of customize-yak")
     tally_file = root / ".scratchpad" / "gate-tally.json"
     if args.tally and (tally_file.exists() or tally_file.is_symlink()):
         tally_notes = []

@@ -12,7 +12,7 @@ This skill plans and keeps the run on its plan. The phase skills do the work. `u
 ## 1. Read the request, the state and the profile
 
 1. Read `ask-yak/references/process.md` in the skills folder: the process map, the fix route and the state signals. Find the position with the state signals. If work for this slug has started, plan only the steps that are still to run.
-2. Read the setup and the profile: the YesYak block of AGENTS.md and the `pilot:` lines that `check_yesyak.py` prints. If the block is missing, the block says "YesYak is installed but not set up", or no `pilot:` line is printed, the first run does the setup too. Do the detection of `customize-yak` (section 1). Ask its first-install rounds, including "Pilot profile", together with the blocking questions of section 2, all in one message. Then show one preview with the setup diff and the plan (section 4), and ask once. Until the user answers, the run uses the default profile. `customize-yak` writes the setup and commits it on the default branch, apart from the work and before the branch of the work starts.
+2. Run `check_yesyak.py` and read its `pilot:` and `setup:` lines. A `setup:` line means that the project is not set up, and this run does the setup too. Do the detection of `customize-yak` (section 1). In the first message, ask its first-install rounds, including "Pilot profile", together with the blocking questions of section 2, and show one preview: the setup diff and the plan (section 4), both made with the recommended answers. Offer "use the recommended options and approve" as the first answer, so that one answer approves all. A changed answer changes the preview: show it again. Until the user answers, the run uses the default profile. `customize-yak` writes the setup and commits it on the default branch, apart from the work and before the branch of the work starts.
 3. Choose the route: a feature request goes to `feature-delivery-pipeline`, a bug report to `bug-intake`.
 4. Read the code that the request touches, and give the "does it fit in one iteration?" verdict of the pipeline. A split is a gate: the user chooses the first delivery.
 
@@ -128,20 +128,21 @@ Write the plan to `.scratchpad/<slug>/progress.md`, under `## Plan`, above the p
 | G-02 | Build | new field in the orders table | contract: data schema | |
 
 - Hands-off from: G-02
+- Plan approved: Q-01
 ```
 
 In the gate table, Before names the step of the plan that cannot start until the gate has its answer. Answer stays empty until the user answers; then it holds the `Q-` id of that answer.
 
 Copy the start point, end point and outward actions to the top of `unattended-decisions.md`, where `unattended-run` expects them.
 
-Show the user the plan in five lines or fewer: route, artifacts, number of gates and where, hands-off point, end point. With `collaborator` and `approver`, ask one question: approve the plan? A change from the user changes the plan; show it again. With `observer`, the plan is a status line: start at once.
+Show the user the plan in five lines or fewer: route, artifacts, number of gates and where, hands-off point, end point. With `collaborator` and `approver`, ask one question: approve the plan? End the turn and load no step skill until the user answers. Log the yes as a `Q-` entry with "Chosen by: user" and write its id in the `- Plan approved:` line; the plan check fails without it. A change from the user changes the plan; show it again. With `observer`, the plan is a status line: start at once.
 
 ## 5. Run the plan
 
 Load the route skill and `unattended-run`, and start.
 
 - **Load each skill of the plan when its step comes**, with the skill tool. Do not do a step's work from memory: the skill holds checks that memory loses. Write "yes" in the Loaded column only after the skill tool loaded it.
-- **Check the plan at each phase end** and before the pull request text: run `yak-pilot/scripts/check_plan.py .scratchpad/<slug>/` from the skills folder. It reports required steps missing from the plan, steps that ran with an empty Loaded cell, and gates passed without an answer of the user. For each problem: load the skill now and redo its checks, ask the gate, or log the skip as a `Q-` decision with the reason. Do not go on while it fails. If the project has the plan check hook of `customize-yak`, the agent also runs it at the end of each turn.
+- **Check the plan at each phase end** and before the pull request text: run `yak-pilot/scripts/check_plan.py .scratchpad/<slug>/` from the skills folder. It reports required steps missing from the plan, steps that ran with an empty Loaded cell, gates passed without an answer of the user, and work started without a plan approval. For each problem: load the skill now and redo its checks, ask the gate, or log the skip as a `Q-` decision with the reason. Do not go on while it fails. If the project has the plan check hook of `customize-yak`, the agent also runs it at the end of each turn.
 - **At a gate**: stop. Show a short summary, the evidence (diff, test output), and the options, the recommended one first. Also offer "do not ask me this again". Wait. Log the answer as a `Q-` entry with "Chosen by: user", and write its id in the Answer cell of the gate. Only an answer of the user fills that cell.
 - **Dynamic gate**: before `unattended-run` answers a question or takes an action alone, check it against the gate rules. If it matches, add a row `G-NN (dynamic)` to the plan, stop and ask. Do not guess to keep the run going.
 - **Between gates**: send the status line of `unattended-run` at each phase end, so the user can interrupt. A turn ends only at a gate or at the end point: wait for subagents, test runs and builds in the same turn (`unattended-run`, step 4).

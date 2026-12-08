@@ -6,7 +6,8 @@ Usage: check_plan.py [<progress.md or .scratchpad/<slug>/>] [--hook]
 Reads the `## Plan` of progress.md, the process map and unattended-decisions.md, and reports:
 - a required step of the route that is not in the plan, or that the plan leaves out without a gate;
 - a planned step with an empty Loaded cell after a later step loaded its skill, or at the end of the run;
-- a gate with no answer of the user when the step after it has started, or at the end of the run.
+- a gate with no answer of the user when the step after it has started, or at the end of the run;
+- a plan with the preset approver or collaborator and no `- Plan approved: Q-NN` line, once a step after the plan has loaded.
 
 Without a path, it checks the most recently changed .scratchpad/*/progress.md that has a `## Plan`.
 Exit code 1 on a problem. With --hook, exit code 2 (the code that blocks in agent hooks), and exit 0
@@ -88,6 +89,19 @@ def check(progress):
         runs = row.get("Runs", "").lower().startswith("yes") and skills_in(row.get("Skill", ""))
         if runs and "Loaded" in row and not loaded[i] and (ended or any(loaded[i + 1:])):
             problems.append(f"step '{row.get('Step')}' ran with an empty Loaded cell: load {row.get('Skill')} and redo its checks, or log the skip")
+
+    # The plan approval of yak-pilot section 4: an answer of the user before the work starts (not with observer).
+    preset = re.search(r"preset:\s*(\w+)", plan)
+    # Only a plan with a Loaded column (v0.6.0 and later) is checked, so an older plan in progress is not blocked.
+    if steps and "Loaded" in steps[0] and (preset is None or preset.group(1) != "observer"):
+        approval = re.search(r"^- Plan approved:\s*(.*)$", plan, re.M)
+        ids = re.findall(r"Q-\d+", approval.group(1)) if approval else []
+        if (ended or any(loaded[1:])) and not ids:
+            problems.append("the plan has no '- Plan approved: Q-NN' line, but the work has started: ask the user to approve the plan")
+        for qid in ids:
+            entry = re.search(rf"^### {qid}\b.*?(?=^### |\Z)", log, re.M | re.S)
+            if not entry or not re.search(r"Chosen by:\s*user", entry.group(0)):
+                problems.append(f"plan approval {qid} is not in unattended-decisions.md with 'Chosen by: user'")
 
     # A gate is passed when a step after its Before step has loaded: the Before skill itself can load while the plan is written.
     started = {row.get("Step", "").lower(): any(loaded[i + 1:]) for i, row in enumerate(steps)}

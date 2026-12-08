@@ -1,6 +1,6 @@
 # Skill inventory
 
-Issue #2. YesYak has 31 skills. 29 came in v0.1.0 (27 imported as they were installed, plus `prototype-options` and `agent-hook-guard`), and `yak-pilot` came in v0.5.0. No skill loads by surprise outside the process. The real cost is that the feature pipeline loads seven convention skills before any work starts. This page lists where each skill comes from, which skills name it, and how often the benchmark loaded it. It ends with merge and removal proposals for review. Nothing here is applied.
+Issue #2. YesYak has 31 skills. 30 came in v0.1.0 (28 imported as they were installed, plus `prototype-options` and `agent-hook-guard`), and `yak-pilot` came in v0.5.0. A read of the skill texts and of the bench flows found no skill that loads outside the process without a trigger the user can expect; this was not measured with a dedicated test. The real cost is that the feature pipeline loads seven convention skills before any work starts. This page lists where each skill comes from, which skills name it, and how often the benchmark loaded it. It ends with merge and removal proposals for review. Nothing here is applied.
 
 Made on 2026-12-07 from the git history, the text of each skill folder (`SKILL.md`, `references/`, `scripts/`) and the skills column of `bench/FLOWS.md` (45 runs, 0000 to 0044).
 
